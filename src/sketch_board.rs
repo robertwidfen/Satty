@@ -18,7 +18,7 @@ use gtk::prelude::*;
 use relm4::gtk::gdk::{self, DisplayManager, Key, ModifierType, Texture};
 use relm4::{Component, ComponentParts, ComponentSender, RelmWidgetExt, gtk};
 
-use crate::configuration::{APP_CONFIG, Action};
+use crate::configuration::{APP_CONFIG, Action, Input};
 use crate::femtovg_area::FemtoVGArea;
 use crate::image_loading;
 use crate::ime::pango_adapter::spans_from_pango_attrs;
@@ -703,16 +703,24 @@ impl SketchBoard {
     }
 
     fn configured_output_path() -> Option<PathBuf> {
-        APP_CONFIG
-            .read()
+        Self::output_filename()
+            .filter(|output_filename| output_filename != "-")
+            .map(PathBuf::from)
+    }
+
+    /// Returns the input file if it was given as FILE to edit, so that saving
+    /// overwrites it, else the configured output filename.
+    fn output_filename() -> Option<String> {
+        let config = APP_CONFIG.read();
+        if config.save_to_input()
+            && let Some(Input::File(input_filename)) = config.input()
+        {
+            // taken literally, without format specifiers
+            return Some(input_filename.clone());
+        }
+        config
             .output_filename()
-            .and_then(|output_filename| {
-                if output_filename == "-" {
-                    None
-                } else {
-                    Self::resolve_output_filename(output_filename).map(PathBuf::from)
-                }
-            })
+            .and_then(|output_filename| Self::resolve_output_filename(output_filename))
     }
 
     /// Encodes `image` in the format of the extension of `path`, png if there is
@@ -832,19 +840,12 @@ impl SketchBoard {
     }
 
     fn handle_save(&self, image: &Pixbuf) {
-        let output_filename = match APP_CONFIG.read().output_filename() {
-            None => {
-                log_with_severity(
-                    "No Output filename specified!",
-                    LogLevel::Error,
-                    LogSeverity::High,
-                );
-                return;
-            }
-            Some(o) => o.clone(),
-        };
-
-        let Some(output_filename) = Self::resolve_output_filename(&output_filename) else {
+        let Some(output_filename) = Self::output_filename() else {
+            log_with_severity(
+                "No Output filename specified!",
+                LogLevel::Error,
+                LogSeverity::High,
+            );
             return;
         };
 

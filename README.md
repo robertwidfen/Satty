@@ -88,7 +88,9 @@ See [USAGE.md](USAGE.md) for all command line options.
 Start by providing a filename or a screenshot via stdin and annotate using the available tools. Save to clipboard or file when finished. Tools and Interface have been kept simple.
 
 ```shell
-# open a file
+# edit a file, saving overwrites it unless --output-filename is given
+satty assets/usage.png
+# open a file, saving goes to output-filename from the config
 satty -f assets/usage.png
 # get screenshot with slurp and grim
 grim -g "$(slurp -o)" - | satty -f -

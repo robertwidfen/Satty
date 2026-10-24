@@ -58,6 +58,8 @@ pub struct Configuration {
     man: bool,
     license: bool,
     input: Option<Input>,
+    /// the input was given as FILE to edit, so saving overwrites it
+    save_to_input: bool,
     output_filename: Option<String>,
     log_level: LogLevel,
     fullscreen: Option<Fullscreen>,
@@ -430,8 +432,13 @@ impl Configuration {
     }
 
     fn merge(&mut self, files: Vec<ConfigurationFile>, command_line: CommandLine) {
+        // a FILE to edit is saved to, before output-filename from the config
+        // files, but -o still wins
+        self.save_to_input = command_line.file.as_ref().is_some_and(|f| f != "-")
+            && command_line.output_filename.is_none();
+
         // input is required and needs to be overwritten
-        self.input = if let Some(f) = command_line.filename {
+        self.input = if let Some(f) = command_line.file.or(command_line.filename) {
             match f.as_str() {
                 "-" => Some(Input::Stdin),
                 _ => Some(Input::File(f)),
@@ -660,6 +667,11 @@ impl Configuration {
 
     pub fn log_level(&self) -> LogLevel {
         self.log_level
+    }
+
+    /// Whether saving overwrites the input file, given as FILE to edit.
+    pub fn save_to_input(&self) -> bool {
+        self.save_to_input
     }
 
     pub fn input(&self) -> Option<&Input> {
@@ -929,6 +941,7 @@ impl Default for Configuration {
             man: false,
             license: false,
             input: None,
+            save_to_input: false,
             output_filename: None,
             log_level: LogLevel::Info,
             fullscreen: None,

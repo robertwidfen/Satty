@@ -4,7 +4,12 @@
 
 Modern Screenshot Annotation.
 
-**Usage:** `satty [OPTIONS]`
+**Usage:** `satty [OPTIONS] [FILE]`
+
+## Arguments
+
+`<FILE>`
+:   Image to edit: saving overwrites it, even if `output-filename` is set in the config. Use --output-filename to save elsewhere. `-` reads from stdin like `--filename -`. (NEXTRELEASE)
 
 ## Options
 
@@ -18,10 +23,10 @@ Modern Screenshot Annotation.
 :   Path to the config file, if specified, this will be an exclusive config. Otherwise, config will be stacked from system and user config using XDG_CONFIG_DIRS/satty/config.toml and XDG_CONFIG_HOME/satty/config.toml
 
 `-f`, `--filename <FILENAME>`
-:   Path to input image or `-` to read from stdin. Required unless --from_clipboard is provided
+:   Path to input image or `-` to read from stdin. Saving does not overwrite it, see FILE for that. Required unless FILE or --from_clipboard is provided
 
 `--from-clipboard <CLIPBOARD_COMMAND>`
-:   Configure CLIPBOARD_COMMAND to read clipboard at startup to use instead of filename. (0.23.0) If CLIPBOARD_COMMAND missing, uses wl-paste. Required unless --filename is provided
+:   Configure CLIPBOARD_COMMAND to read clipboard at startup to use instead of filename. (0.23.0) If CLIPBOARD_COMMAND missing, uses wl-paste. Required unless FILE or --filename is provided
 
 `--log-level <LOG_LEVEL>`
 :   set log level, note that this is not effective before config has been read (0.23.0)
@@ -42,7 +47,7 @@ Modern Screenshot Annotation.
 :   Try to enforce floating (0.20.1). Mileage may vary depending on compositor
 
 `-o`, `--output-filename <OUTPUT_FILENAME>`
-:   Filename to use for saving action or `-` to print to stdout. Omit to disable saving to file. Might contain format specifiers: <https://docs.rs/chrono/latest/chrono/format/strftime/index.html>. Since 0.20.0, can contain tilde (~) for home dir
+:   Filename to use for saving action or `-` to print to stdout. If omitted, saving overwrites FILE if given (NEXTRELEASE). Might contain format specifiers: <https://docs.rs/chrono/latest/chrono/format/strftime/index.html>. Since 0.20.0, can contain tilde (~) for home dir
 
 `--early-exit <EARLY_EXIT>`
 :   Exit directly after save action. 0.21.0: changed to accommodate different triggers
