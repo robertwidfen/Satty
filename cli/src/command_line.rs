@@ -59,8 +59,10 @@ pub struct CommandLine {
     #[arg(long)]
     pub floating_hack: bool,
 
-    /// Filename to use for saving action or `-` to print to stdout. If omitted, saving overwrites FILE if given
-    /// (NEXTRELEASE). Might contain format specifiers: <https://docs.rs/chrono/latest/chrono/format/strftime/index.html>.
+    /// Filename to use for saving action or `-` to print to stdout. If omitted, saving overwrites FILE if given,
+    /// else uses `output-filename` from the config, else asks for a file with save as, which is used for further
+    /// saves (NEXTRELEASE).
+    /// Might contain format specifiers: <https://docs.rs/chrono/latest/chrono/format/strftime/index.html>.
     /// Since 0.20.0, can contain tilde (~) for home dir
     #[arg(short, long)]
     pub output_filename: Option<String>,

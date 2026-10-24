@@ -22,6 +22,7 @@ Please add link(s) to PR(s) as [#N] to the end of each entry, and add a link tar
 - `select-with-any-tool` option in `[general]`, set it to `false` to only select annotations with the pointer tool and draw over them with the other tools. [#872]
 - The extension of the output filename selects the format, any that gdk-pixbuf can write, e.g. png, jpg, webp or avif; transparent areas become white in jpg. The save as dialog offers filters for these formats. [#TODO]
 - An image given as argument, `satty FILE`, is edited: saving overwrites it, even if `output-filename` is set in the config; `--output-filename` saves elsewhere. `--filename` works as before. [#TODO]
+- Saving without a file to save to, i.e. without FILE, `--output-filename` or `output-filename` in the config, asks for a file with save as, which is then used for further saves. [#TODO]
 
 ### Changed
 
