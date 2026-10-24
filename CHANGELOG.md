@@ -20,6 +20,7 @@ Please add link(s) to PR(s) as [#N] to the end of each entry, and add a link tar
 - respect exif orientation [#794]
 - Gradients for line, arrow, rectangle and ellipse: `gradient` in `[style]` and per tool, and a gradient editor in the style toolbar. [#851]
 - `select-with-any-tool` option in `[general]`, set it to `false` to only select annotations with the pointer tool and draw over them with the other tools. [#872]
+- The extension of the output filename selects the format, any that gdk-pixbuf can write, e.g. png, jpg, webp or avif; transparent areas become white in jpg. The save as dialog offers filters for these formats. [#TODO]
 
 ### Changed
 
@@ -249,5 +250,6 @@ Thanks to everyone who contributed to this release:
 [#867]: https://github.com/Satty-org/Satty/pull/867
 [#871]: https://github.com/Satty-org/Satty/pull/871
 [#872]: https://github.com/Satty-org/Satty/pull/872
+[#TODO]: https://github.com/Satty-org/Satty/pull/TODO
 
 <!-- --8<-- [end:changelog] -->

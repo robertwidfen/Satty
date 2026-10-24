@@ -96,6 +96,8 @@ grim -g "$(slurp -o)" - | satty -f -
 dms screenshot --stdout | satty -f -
 ```
 
+The extension of the file to save to selects its format, for `--output-filename`, `output-filename` in the config and the save as dialog: any format gdk-pixbuf can write, e.g. png, jpg, webp or avif. Without an extension, and with `-` for stdout, it is PNG. <sup>NEXTRELEASE</sup>
+
 <!-- --8<-- [end:usage] -->
 
 ## Configuration

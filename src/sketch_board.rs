@@ -715,6 +715,68 @@ impl SketchBoard {
             })
     }
 
+    /// Encodes `image` in the format of the extension of `path`, png if there is
+    /// none. Supported are the formats gdk-pixbuf can write.
+    fn encode_image(image: &Pixbuf, path: Option<&Path>) -> Result<Vec<u8>, String> {
+        let extension = path
+            .and_then(Path::extension)
+            .map(|extension| extension.to_string_lossy().to_lowercase());
+        let format = match extension {
+            None => "png".to_owned(),
+            Some(extension) => Pixbuf::formats()
+                .iter()
+                .filter(|format| format.is_writable())
+                .find(|format| format.extensions().iter().any(|e| *e == extension))
+                .and_then(|format| format.name())
+                .map(String::from)
+                .ok_or_else(|| format!("saving as .{extension} is not supported"))?,
+        };
+        // set good quality for formats that can be lossy
+        let options: &[(&str, &str)] = match format.as_str() {
+            "jpeg" => {
+                // jpeg has no alpha
+                return Self::alpha_to_white(image)
+                    .save_to_bufferv(&format, &[("quality", "90")])
+                    .map_err(|e| e.to_string());
+            } // "avif" => &[("quality", "80")],
+            // "webp" => &[("quality", "80")],
+            _ => &[],
+        };
+        image
+            .save_to_bufferv(&format, options)
+            .map_err(|e| e.to_string())
+    }
+
+    /// Returns `image` without alpha channel, put on a white background instead of grey.
+    fn alpha_to_white(image: &Pixbuf) -> Pixbuf {
+        if !image.has_alpha() {
+            return image.clone();
+        }
+        let (width, height) = (image.width(), image.height());
+        let rowstride = image.rowstride() as usize;
+        let channels = image.n_channels() as usize;
+        let pixels = image.read_pixel_bytes();
+        let mut rgb = Vec::with_capacity(width as usize * height as usize * 3);
+        for y in 0..height as usize {
+            for x in 0..width as usize {
+                let i = y * rowstride + x * channels;
+                let alpha = u32::from(pixels[i + 3]);
+                for c in &pixels[i..i + 3] {
+                    rgb.push(((u32::from(*c) * alpha + 255 * (255 - alpha)) / 255) as u8);
+                }
+            }
+        }
+        Pixbuf::from_bytes(
+            &Bytes::from_owned(rgb),
+            relm4::gtk::gdk_pixbuf::Colorspace::Rgb,
+            false,
+            8,
+            width,
+            height,
+            width * 3,
+        )
+    }
+
     fn save_as_last_dir_file() -> Option<PathBuf> {
         let dirs = BaseDirectories::with_prefix(env!("CARGO_PKG_NAME"));
         dirs.get_state_file(SAVE_AS_LAST_DIR_FILE)
@@ -786,17 +848,9 @@ impl SketchBoard {
             return;
         };
 
-        // TODO: we could support more data types
-        if output_filename != "-" && !output_filename.ends_with(".png") {
-            log_with_severity(
-                "The only supported format is png, but the filename does not end in png",
-                LogLevel::Error,
-                LogSeverity::High,
-            );
-            return;
-        }
-
-        let data = match image.save_to_bufferv("png", &Vec::new()) {
+        // "-" means stdout, which gets png
+        let path = (output_filename != "-").then(|| Path::new(&output_filename));
+        let data = match Self::encode_image(image, path) {
             Ok(d) => d,
             Err(e) => {
                 log_with_severity(
@@ -804,6 +858,7 @@ impl SketchBoard {
                     LogLevel::Error,
                     LogSeverity::High,
                 );
+
                 return;
             }
         };
@@ -838,6 +893,38 @@ impl SketchBoard {
         };
     }
 
+    /// Filters for the save as dialog: all formats gdk-pixbuf can write, the
+    fn save_as_filters() -> Vec<gtk::FileFilter> {
+        let all = gtk::FileFilter::new();
+        all.set_name(Some("All supported images"));
+        let mut filters = vec![all.clone()];
+        let mut formats: Vec<_> = Pixbuf::formats()
+            .into_iter()
+            .filter(|format| format.is_writable())
+            .filter_map(|format| Some((format.name()?, format)))
+            .collect();
+        formats.sort_by(|(a, _), (b, _)| a.cmp(b));
+        // some formats are listed twice
+        formats.dedup_by(|(a, _), (b, _)| a == b);
+        for (name, format) in formats {
+            let filter = gtk::FileFilter::new();
+            let extensions = format.extensions();
+            let patterns: Vec<String> = extensions.iter().map(|e| format!("*.{e}")).collect();
+            filter.set_name(Some(&format!(
+                "{} ({})",
+                format.description().unwrap_or(name),
+                patterns.join(", ")
+            )));
+            for extension in &extensions {
+                // suffixes match case-insensitively
+                filter.add_suffix(extension);
+                all.add_suffix(extension);
+            }
+            filters.push(filter);
+        }
+        filters
+    }
+
     fn handle_save_as(
         &self,
         is_modal: bool,
@@ -855,27 +942,16 @@ impl SketchBoard {
             .and_then(Path::file_name)
             .map(|name| name.to_string_lossy().into_owned());
 
-        let data = match pixbuf.save_to_bufferv("png", &Vec::new()) {
-            Ok(d) => d,
-            Err(e) => {
-                log_with_severity(
-                    &format!("Error serializing image: {e}"),
-                    LogLevel::Error,
-                    LogSeverity::High,
-                );
-                return;
-            }
-        };
-
         let root = self.renderer.toplevel_window();
 
         relm4::spawn_local(async move {
-            let builder = gtk::FileChooserNative::builder()
-                .modal(is_modal)
-                .title("Save Image As")
-                .action(gtk::FileChooserAction::Save)
-                .accept_label("Save")
-                .cancel_label("Cancel");
+            let builder: gtk::builders::FileChooserNativeBuilder =
+                gtk::FileChooserNative::builder()
+                    .modal(is_modal)
+                    .title("Save Image As")
+                    .action(gtk::FileChooserAction::Save)
+                    .accept_label("Save")
+                    .cancel_label("Cancel");
 
             let dialog = match root {
                 Some(w) => builder.transient_for(&w),
@@ -898,6 +974,10 @@ impl SketchBoard {
                 dialog.set_current_name(&filename);
             }
 
+            for filter in Self::save_as_filters() {
+                dialog.add_filter(&filter);
+            }
+
             dialog.connect_response(move |dialog, response| {
                 let mut exit_app = false;
                 let mut filename: Option<String> = None;
@@ -909,7 +989,12 @@ impl SketchBoard {
                         None => return,
                     };
 
-                    match Self::write_image_file(Path::new(&output_filename), &data) {
+                    let written = Self::encode_image(&pixbuf, Some(Path::new(&output_filename)))
+                        .and_then(|data| {
+                            Self::write_image_file(Path::new(&output_filename), &data)
+                                .map_err(|e| e.to_string())
+                        });
+                    match written {
                         Err(e) => log_with_severity(
                             &format!("Error while saving file '{output_filename}': {e}"),
                             LogLevel::Error,
