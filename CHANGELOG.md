@@ -21,6 +21,7 @@ Please add link(s) to PR(s) as [#N] to the end of each entry, and add a link tar
 - Gradients for line, arrow, rectangle and ellipse: `gradient` in `[style]` and per tool, and a gradient editor in the style toolbar. [#851]
 - `select-with-any-tool` option in `[general]`, set it to `false` to only select annotations with the pointer tool and draw over them with the other tools. [#872]
 - Rotate and flip the screenshot in the menu of the crop tool button, or with the keybinds `rotate-image-left`, `rotate-image-right`, `flip-image-horizontal` and `flip-image-vertical`. Annotations turn with it, text and markers stay upright. [#TODO]
+- Measure tool <kbd>Shift+I</kbd>, a line with ticks at its ends, labelled with its length in pixels and its angle unless horizontal or vertical. The label runs along the line, the size sets its font size and the line width follows. [#TODO]
 
 ### Changed
 
