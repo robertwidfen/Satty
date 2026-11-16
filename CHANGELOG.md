@@ -22,6 +22,9 @@ Please add link(s) to PR(s) as [#N] to the end of each entry, and add a link tar
 - `select-with-any-tool` option in `[general]`, set it to `false` to only select annotations with the pointer tool and draw over them with the other tools. [#872]
 - Rotate and flip the screenshot in the menu of the crop tool button, or with the keybinds `rotate-image-left`, `rotate-image-right`, `flip-image-horizontal` and `flip-image-vertical`. Annotations turn with it, text and markers stay upright. [#TODO]
 - Measure tool <kbd>Shift+I</kbd>, a line with ticks at its ends, labelled with its length in pixels and its angle unless horizontal or vertical. The label runs along the line, the size sets its font size and the line width follows. [#TODO]
+- The extension of the output filename selects the format, any that gdk-pixbuf can write, e.g. png, jpg, webp or avif; transparent areas become white in jpg. The save as dialog offers filters for these formats. [#TODO]
+- An image given as argument, `satty FILE`, is edited: saving overwrites it, even if `output-filename` is set in the config; `--output-filename` saves elsewhere. `--filename` works as before. [#TODO]
+- Saving without a file to save to, i.e. without FILE, `--output-filename` or `output-filename` in the config, asks for a file with save as, which is then used for further saves. [#TODO]
 
 ### Changed
 
@@ -31,6 +34,7 @@ Please add link(s) to PR(s) as [#N] to the end of each entry, and add a link tar
 
 - A crop also darkens annotations outside of the screenshot. [#867]
 - Deleting a drawable switches back from the temporary pointer to the previous tool, also in the toolbar. [#871]
+- The custom color dialog grows to fit the color editor opened with "+" instead of cutting it off, a workaround for a [GTK bug](https://gitlab.gnome.org/GNOME/gtk/-/work_items/8424). [#878]
 
 ### Contributors
 
@@ -251,6 +255,6 @@ Thanks to everyone who contributed to this release:
 [#867]: https://github.com/Satty-org/Satty/pull/867
 [#871]: https://github.com/Satty-org/Satty/pull/871
 [#872]: https://github.com/Satty-org/Satty/pull/872
-[#TODO]: https://github.com/Satty-org/Satty/pull/TODO
+[#878]: https://github.com/Satty-org/Satty/pull/878
 
 <!-- --8<-- [end:changelog] -->

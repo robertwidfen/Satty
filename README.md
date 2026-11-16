@@ -88,13 +88,17 @@ See [USAGE.md](USAGE.md) for all command line options.
 Start by providing a filename or a screenshot via stdin and annotate using the available tools. Save to clipboard or file when finished. Tools and Interface have been kept simple.
 
 ```shell
-# open a file
+# edit a file, saving overwrites it unless --output-filename is given
+satty assets/usage.png
+# open a file, saving goes to output-filename from the config
 satty -f assets/usage.png
 # get screenshot with slurp and grim
 grim -g "$(slurp -o)" - | satty -f -
 # get screenshot with DMS
 dms screenshot --stdout | satty -f -
 ```
+
+The extension of the file to save to selects its format, for `--output-filename`, `output-filename` in the config and the save as dialog: any format gdk-pixbuf can write, e.g. png, jpg, webp or avif. Without an extension, and with `-` for stdout, it is PNG. <sup>NEXTRELEASE</sup>
 
 <!-- --8<-- [end:usage] -->
 

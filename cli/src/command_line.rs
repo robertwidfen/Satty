@@ -1,10 +1,13 @@
-use clap::{Parser, ValueEnum};
+use clap::{ArgGroup, Parser, ValueEnum};
 use serde::Deserialize;
 use std::fmt::Display;
 use std::str::FromStr;
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None, name="satty")]
+// at most one input; each is required unless another one is given, a required
+// group would also be required with the exclusive --man and --license
+#[command(group(ArgGroup::new("input").args(["file", "filename", "from_clipboard"])))]
 pub struct CommandLine {
     /// Show manpage. Pipe to `man -l -`. (Exclusive option)
     #[arg(long, exclusive = true)]
@@ -19,19 +22,19 @@ pub struct CommandLine {
     #[arg(short, long)]
     pub config: Option<String>,
 
-    /// Path to input image or `-` to read from stdin.
-    /// Required unless --from_clipboard is provided.
-    #[arg(
-        short,
-        long,
-        required_unless_present("from_clipboard"),
-        conflicts_with("from_clipboard")
-    )]
+    /// Image to edit: saving overwrites it, even if `output-filename` is set in the config. Use --output-filename
+    /// to save elsewhere. `-` reads from stdin like `--filename -`. (NEXTRELEASE)
+    #[arg(value_name = "FILE", required_unless_present_any(["filename", "from_clipboard"]))]
+    pub file: Option<String>,
+
+    /// Path to input image or `-` to read from stdin. Saving does not overwrite it, see FILE for that.
+    /// Required unless FILE or --from_clipboard is provided.
+    #[arg(short, long, required_unless_present_any(["file", "from_clipboard"]))]
     pub filename: Option<String>,
 
     /// Configure CLIPBOARD_COMMAND to read clipboard at startup to use instead of filename. (0.23.0)
-    /// If CLIPBOARD_COMMAND missing, uses wl-paste. Required unless --filename is provided.
-    #[arg(long, required_unless_present("filename"), value_name="CLIPBOARD_COMMAND", conflicts_with("filename"), num_args = 0..=1, default_missing_value = "wl-paste -t image")]
+    /// If CLIPBOARD_COMMAND missing, uses wl-paste. Required unless FILE or --filename is provided.
+    #[arg(long, required_unless_present_any(["file", "filename"]), value_name="CLIPBOARD_COMMAND", num_args = 0..=1, default_missing_value = "wl-paste -t image")]
     pub from_clipboard: Option<String>,
 
     /// set log level, note that this is not effective before config has been read (0.23.0)
@@ -56,8 +59,10 @@ pub struct CommandLine {
     #[arg(long)]
     pub floating_hack: bool,
 
-    /// Filename to use for saving action or `-` to print to stdout. Omit to disable saving to file. Might contain format
-    /// specifiers: <https://docs.rs/chrono/latest/chrono/format/strftime/index.html>.
+    /// Filename to use for saving action or `-` to print to stdout. If omitted, saving overwrites FILE if given,
+    /// else uses `output-filename` from the config, else asks for a file with save as, which is used for further
+    /// saves (NEXTRELEASE).
+    /// Might contain format specifiers: <https://docs.rs/chrono/latest/chrono/format/strftime/index.html>.
     /// Since 0.20.0, can contain tilde (~) for home dir
     #[arg(short, long)]
     pub output_filename: Option<String>,

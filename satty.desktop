@@ -2,7 +2,7 @@
 Name=Satty
 GenericName=Modern Screenshot Annotation.
 TryExec=satty
-Exec=satty -f %f
+Exec=satty %f
 Terminal=false
 NoDisplay=true
 Type=Application
