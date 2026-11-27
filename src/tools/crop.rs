@@ -225,6 +225,18 @@ impl Drawable for Crop {
         hit_test_rectangle(pos, self.top_left, self.size, tolerance, false)
     }
 
+    // without the snapping of resize, which would use the old image size
+    fn transform_image(&mut self, transform: super::ImageTransform, image_size: Vec2D) {
+        let (tl, br) = math::ensure_bounding_box(
+            transform.map_point(self.top_left, image_size),
+            transform.map_point(self.top_left + self.size, image_size),
+        );
+        self.top_left = tl;
+        self.size = br - tl;
+        self.origin = transform.map_point(self.origin, image_size);
+        self.image_size = transform.map_size(image_size);
+    }
+
     fn translate(&mut self, delta: Vec2D) {
         self.top_left = (self.top_left + delta).round();
         self.snap_to_image_bounds(false, 0.0, delta);

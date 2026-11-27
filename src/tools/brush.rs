@@ -107,6 +107,15 @@ impl Drawable for BrushDrawable {
         self.start_point += delta;
     }
 
+    fn transform_image(&mut self, transform: super::ImageTransform, image_size: Vec2D) {
+        // the points are relative to the start point
+        let start = transform.map_point(self.start_point, image_size);
+        for p in self.points.iter_mut() {
+            *p = transform.map_point(self.start_point + *p, image_size) - start;
+        }
+        self.start_point = start;
+    }
+
     fn resize(&mut self, tl: Vec2D, br: Vec2D, _keep_aspect: bool) {
         if self.is_line() {
             // points are relative to the start point

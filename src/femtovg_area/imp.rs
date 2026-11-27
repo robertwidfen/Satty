@@ -649,6 +649,11 @@ impl FemtoVgAreaMut {
         let Some(image) = transform.apply(&self.background_image) else {
             return false;
         };
+        // the annotations move with the image, by its size before
+        let size = self.image_size();
+        for d in self.drawables.iter_mut() {
+            d.transform_image(transform, size);
+        }
         self.background_image = image;
         // everything derived from the background has to be recreated
         self.source_image = None;

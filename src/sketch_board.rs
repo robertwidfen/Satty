@@ -1088,6 +1088,8 @@ impl SketchBoard {
         if !self.renderer.transform_background(transform) {
             return ToolUpdateResult::Unmodified;
         }
+        // the selection is drawn where the annotation was
+        self.deselect(sender);
         self.sync_image_size(sender);
         ToolUpdateResult::Redraw
     }

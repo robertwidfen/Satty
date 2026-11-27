@@ -26,6 +26,7 @@ use relm4::{
     gtk::{self, IMMulticontext},
 };
 
+pub use crate::femtovg_area::ImageTransform;
 use crate::math::rect_ensure_positive_size;
 use crate::{
     math::{Vec2D, ensure_bounding_box},
@@ -269,6 +270,18 @@ pub trait Drawable: DrawableClone + Debug + AsAny {
     /// Called after the background image changed, e.g. by a rotation, to drop
     /// what was computed from the old one.
     fn handle_background_change(&mut self) {}
+    /// Follows a rotation or flip of the background image, which had the size
+    /// `image_size` before. By default reshapes the drawable to its anchors
+    /// moved with the image, which turns line like shapes and boxes with it.
+    fn transform_image(&mut self, transform: ImageTransform, image_size: Vec2D) {
+        if let Some((a, b)) = self.anchors() {
+            self.resize(
+                transform.map_point(a, image_size),
+                transform.map_point(b, image_size),
+                false,
+            );
+        }
+    }
     fn get_rendering_mode(&self) -> RenderingMode {
         RenderingMode::Default
     }
@@ -371,6 +384,20 @@ pub fn hit_test_line(pos: Vec2D, start_point: Vec2D, points: &[Vec2D], tolerance
 }
 
 /// Returns the box around `a` and `b`, grown by `margin` on all sides.
+/// Moves `drawable` with a rotation or flip of the background image of
+/// `image_size` without turning it, for text and markers, which stay upright:
+/// the center of what is drawn moves with the image.
+pub fn transform_image_upright<D: Drawable + ?Sized>(
+    drawable: &mut D,
+    transform: ImageTransform,
+    image_size: Vec2D,
+) {
+    if let Some((tl, br)) = drawable.get_bounding_box() {
+        let center = (tl + br) * 0.5;
+        drawable.translate(transform.map_point(center, image_size) - center);
+    }
+}
+
 pub fn bounding_box_with_margin(a: Vec2D, b: Vec2D, margin: f32) -> (Vec2D, Vec2D) {
     let (tl, br) = ensure_bounding_box(a, b);
     (tl - margin, br + margin)

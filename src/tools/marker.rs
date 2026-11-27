@@ -60,6 +60,11 @@ impl Drawable for Marker {
         d.norm2() <= 1.0
     }
 
+    // stays upright, only its position follows the image
+    fn transform_image(&mut self, transform: super::ImageTransform, image_size: Vec2D) {
+        super::transform_image_upright(self, transform, image_size);
+    }
+
     fn translate(&mut self, delta: Vec2D) {
         self.pos += delta;
     }

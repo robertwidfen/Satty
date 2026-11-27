@@ -41,6 +41,24 @@ impl ImageTransform {
         }
     }
 
+    /// Where the point `p` of an image of `size` ends up after the transform.
+    pub fn map_point(self, p: Vec2D, size: Vec2D) -> Vec2D {
+        match self {
+            ImageTransform::RotateLeft => Vec2D::new(p.y, size.x - p.x),
+            ImageTransform::RotateRight => Vec2D::new(size.y - p.y, p.x),
+            ImageTransform::FlipHorizontal => Vec2D::new(size.x - p.x, p.y),
+            ImageTransform::FlipVertical => Vec2D::new(p.x, size.y - p.y),
+        }
+    }
+
+    /// The size of an image of `size` after the transform.
+    pub fn map_size(self, size: Vec2D) -> Vec2D {
+        match self {
+            ImageTransform::RotateLeft | ImageTransform::RotateRight => Vec2D::new(size.y, size.x),
+            _ => size,
+        }
+    }
+
     pub fn apply(self, image: &Pixbuf) -> Option<Pixbuf> {
         match self {
             ImageTransform::RotateLeft => image.rotate_simple(PixbufRotation::Counterclockwise),

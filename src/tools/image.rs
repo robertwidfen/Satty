@@ -161,6 +161,22 @@ impl Drawable for Image {
         self.top_left += delta;
     }
 
+    // turns with the background, as part of the picture
+    fn transform_image(&mut self, transform: super::ImageTransform, image_size: Vec2D) {
+        if let Some(pixbuf) = transform.apply(&self.pixbuf) {
+            self.pixbuf = pixbuf;
+            // shared with the copies in the history, so not deleted
+            self.cached_image_id.set(None);
+            self.cached_image_noaliasing_id.set(None);
+        }
+        let br = self.top_left + self.size;
+        self.resize(
+            transform.map_point(self.top_left, image_size),
+            transform.map_point(br, image_size),
+            false,
+        );
+    }
+
     fn resize(&mut self, tl: Vec2D, br: Vec2D, _keep_aspect: bool) {
         let (tl, br) = math::ensure_bounding_box(tl, br);
         self.top_left = tl;
