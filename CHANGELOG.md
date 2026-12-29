@@ -29,6 +29,7 @@ Please add link(s) to PR(s) as [#N] to the end of each entry, and add a link tar
 
 - A crop also darkens annotations outside of the screenshot. [#867]
 - Deleting a drawable switches back from the temporary pointer to the previous tool, also in the toolbar. [#871]
+- The cursor keys can be bound without a modifier in `[keybinds]`, e.g. `"Left" = "pan-left"`. [#TODO]
 
 ### Contributors
 
@@ -249,5 +250,6 @@ Thanks to everyone who contributed to this release:
 [#867]: https://github.com/Satty-org/Satty/pull/867
 [#871]: https://github.com/Satty-org/Satty/pull/871
 [#872]: https://github.com/Satty-org/Satty/pull/872
+[#TODO]: https://github.com/Satty-org/Satty/pull/TODO
 
 <!-- --8<-- [end:changelog] -->

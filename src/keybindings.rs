@@ -319,7 +319,19 @@ impl KeyBinding {
 
     fn from_binding_str(key_binding: &str) -> Result<Self, String> {
         if let Some((key, modifiers)) = gtk::accelerator_parse(key_binding) {
-            if gtk::accelerator_valid(key, modifiers) {
+            // GTK rejects cursor keys without a modifier, as menus need them for navigation
+            let is_cursor_key = matches!(
+                key,
+                Key::Left
+                    | Key::Right
+                    | Key::Up
+                    | Key::Down
+                    | Key::KP_Left
+                    | Key::KP_Right
+                    | Key::KP_Up
+                    | Key::KP_Down
+            );
+            if is_cursor_key || gtk::accelerator_valid(key, modifiers) {
                 Ok(KeyBinding { modifiers, key })
             } else {
                 Err(format!(

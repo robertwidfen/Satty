@@ -273,6 +273,8 @@ Pressing any unbound key will print its name to the console.
 
 Setting a binding to `"none"` will unbind it.
 
+The cursor keys can be bound without a modifier, e.g. `"Left" = "pan-left"` <sup>NEXTRELEASE</sup>. They still move the selected annotation in the pointer tool and the cursor in the text tool.
+
 #### Keyboard Layouts <sup>0.23.0</sup>
 
 A binding matches the key that the active layout produces. In QWERTZ or Dvorak, it follows the letters on the keys, not their positions.
