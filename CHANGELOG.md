@@ -20,6 +20,7 @@ Please add link(s) to PR(s) as [#N] to the end of each entry, and add a link tar
 - respect exif orientation [#794]
 - Gradients for line, arrow, rectangle and ellipse: `gradient` in `[style]` and per tool, and a gradient editor in the style toolbar. [#851]
 - `select-with-any-tool` option in `[general]`, set it to `false` to only select annotations with the pointer tool and draw over them with the other tools. [#872]
+- `--set NAME=VALUE` sets any config option on the command line, e.g. `--set zoom-factor=1.2` or `--set style.line.size=4`. [#TODO]
 
 ### Changed
 
@@ -29,6 +30,7 @@ Please add link(s) to PR(s) as [#N] to the end of each entry, and add a link tar
 
 - A crop also darkens annotations outside of the screenshot. [#867]
 - Deleting a drawable switches back from the temporary pointer to the previous tool, also in the toolbar. [#871]
+- `early-exit = false` and `fullscreen = false` in the user config override the system wide config. [#TODO]
 
 ### Contributors
 
