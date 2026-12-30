@@ -1174,6 +1174,11 @@ impl SketchBoard {
             self.renderer.grab_focus();
         }
 
+        // the right button only runs its configured actions, tools don't use it
+        if me.button == MouseButton::Secondary {
+            return ToolUpdateResult::Unmodified;
+        }
+
         if self.active_tool_type() == Tools::Pointer {
             if me.type_ == MouseEventType::Scroll && me.modifier.contains(ModifierType::ALT_MASK) {
                 let offset = self.pointer_layer_scroll_offset(me);
