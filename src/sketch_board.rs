@@ -2028,7 +2028,12 @@ impl Component for SketchBoard {
                     // change cursor if we are hovering over a drawable
                     if let InputEvent::Mouse(me) = ie
                         && let MouseEventType::PointerPos = me.type_
-                        && me.modifier == ModifierType::empty()
+                        // during a drag the tool sets the cursor
+                        && !me.modifier.intersects(
+                            ModifierType::BUTTON1_MASK
+                                | ModifierType::BUTTON2_MASK
+                                | ModifierType::BUTTON3_MASK,
+                        )
                     {
                         self.update_mouse_cursor(me.pos);
                     }

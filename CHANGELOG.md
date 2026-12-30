@@ -32,6 +32,7 @@ Please add link(s) to PR(s) as [#N] to the end of each entry, and add a link tar
 - The right mouse button no longer draws, selects or moves annotations, it only runs `actions-on-right-click`. [#TODO]
 - Panning with the middle mouse button no longer selects the annotation below the pointer or switches to the pointer tool. [#TODO]
 - Extra mouse buttons, like back and forward, no longer act like the left button. [#TODO]
+- The mouse cursor is also reset after leaving an annotation or handle when Caps Lock is on or a modifier is held. [#TODO]
 
 ### Contributors
 
