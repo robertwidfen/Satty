@@ -1174,9 +1174,20 @@ impl SketchBoard {
             self.renderer.grab_focus();
         }
 
-        // the right button only runs its configured actions, tools don't use it
-        if me.button == MouseButton::Secondary {
-            return ToolUpdateResult::Unmodified;
+        // Tools only get the left button: the right one runs its configured actions
+        // and the middle one pans. Scroll events are also marked as middle button.
+        if me.type_ != MouseEventType::Scroll {
+            match me.button {
+                MouseButton::Primary => {}
+                // the text tool pastes the primary selection
+                MouseButton::Middle if self.active_tool_type() == Tools::Text => {
+                    return self
+                        .active_tool
+                        .borrow_mut()
+                        .handle_event(ToolEvent::Input(InputEvent::Mouse(*me)));
+                }
+                _ => return ToolUpdateResult::Unmodified,
+            }
         }
 
         if self.active_tool_type() == Tools::Pointer {

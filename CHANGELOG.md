@@ -30,6 +30,7 @@ Please add link(s) to PR(s) as [#N] to the end of each entry, and add a link tar
 - A crop also darkens annotations outside of the screenshot. [#867]
 - Deleting a drawable switches back from the temporary pointer to the previous tool, also in the toolbar. [#871]
 - The right mouse button no longer draws, selects or moves annotations, it only runs `actions-on-right-click`. [#TODO]
+- Panning with the middle mouse button no longer selects the annotation below the pointer or switches to the pointer tool. [#TODO]
 
 ### Contributors
 
