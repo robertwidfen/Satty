@@ -53,10 +53,15 @@ fn update_menu_indicator_hover(
 pub struct ToolGroupInit {
     pub group: Vec<GroupableTool>,
     pub initial_tool: Tools,
+    pub select_with_any_tool: bool,
+    /// only set for the pointer, whose button shows the state
+    pub select_with_any_tool_hint: Option<String>,
 }
 
 pub struct ToolGroupWidgets {
     button: ToggleButton,
+    // the triangle in the top left corner of the pointer button
+    any_tool_indicator: Option<relm4::gtk::Image>,
 }
 
 #[derive(Debug, Clone)]
@@ -66,6 +71,8 @@ pub struct ToolGroupButton {
     editing: bool,
     is_active: bool,
     popover: Popover,
+    select_with_any_tool: bool,
+    select_with_any_tool_hint: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -73,6 +80,7 @@ pub enum ToolGroupButtonInput {
     OpenPopover,
     SelectedToolChanged(Tools),
     SetEditing(bool),
+    SetSelectWithAnyTool(bool),
 }
 
 impl ToolGroupButton {
@@ -87,6 +95,13 @@ impl ToolGroupButton {
                         "{}\n\n{}",
                         tt, "click long or click the triangle or right-click for more tools"
                     )
+                } else if let Some(hint) = &self.select_with_any_tool_hint {
+                    let state = if self.select_with_any_tool {
+                        "annotations are selected with any tool"
+                    } else {
+                        "annotations are only selected with the pointer"
+                    };
+                    format!("{tt}\n\n{state}\n{hint}")
                 } else {
                     tt.clone()
                 };
@@ -101,6 +116,12 @@ impl ToolGroupButton {
             widgets.button.add_css_class("editing");
         } else {
             widgets.button.remove_css_class("editing");
+        }
+    }
+
+    fn update_any_tool_indicator(&self, widgets: &ToolGroupWidgets) {
+        if let Some(indicator) = &widgets.any_tool_indicator {
+            indicator.set_visible(self.select_with_any_tool);
         }
     }
 
@@ -134,6 +155,8 @@ impl FactoryComponent for ToolGroupButton {
             editing: false,
             is_active,
             popover: relm4::gtk::Popover::builder().autohide(false).build(),
+            select_with_any_tool: init.select_with_any_tool,
+            select_with_any_tool_hint: init.select_with_any_tool_hint,
         }
     }
 
@@ -254,8 +277,24 @@ impl FactoryComponent for ToolGroupButton {
             self.popover.set_parent(&root);
         }
 
-        let widgets = ToolGroupWidgets { button };
+        let any_tool_indicator = self.select_with_any_tool_hint.is_some().then(|| {
+            let indicator = relm4::gtk::Image::builder()
+                .icon_name("caret-down-right-filled")
+                .pixel_size(8)
+                .halign(Align::Start)
+                .valign(Align::Start)
+                .can_target(false)
+                .build();
+            root.add_overlay(&indicator);
+            indicator
+        });
+
+        let widgets = ToolGroupWidgets {
+            button,
+            any_tool_indicator,
+        };
         self.update_active_tool(&widgets);
+        self.update_any_tool_indicator(&widgets);
 
         widgets
     }
@@ -288,13 +327,17 @@ impl FactoryComponent for ToolGroupButton {
                     self.editing = editing;
                 }
             }
+            ToolGroupButtonInput::SetSelectWithAnyTool(enabled) => {
+                self.select_with_any_tool = enabled;
+            }
         }
     }
 
     fn update_view(&self, widgets: &mut Self::Widgets, _sender: FactorySender<Self>) {
-        if self.has_extra() {
+        if self.has_extra() || self.select_with_any_tool_hint.is_some() {
             self.update_active_tool(widgets);
         }
+        self.update_any_tool_indicator(widgets);
         self.update_editing(widgets);
     }
 }

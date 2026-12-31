@@ -85,6 +85,7 @@ pub enum SketchBoardOutput {
     DimensionsUpdate(Vec2D),
     LineDimensionsUpdate(Vec2D),
     ToolEditingChanged(bool),
+    SelectWithAnyToolChanged(bool),
 }
 
 #[derive(Debug, Clone)]
@@ -351,6 +352,8 @@ pub struct SketchBoard {
     text_tool: Rc<RefCell<TextTool>>,
     return_to_pointer_after_text_commit: bool,
     temporary_pointer_previous_tool: Option<Tools>,
+    // starts with the value from the config, can be toggled by a shortcut
+    select_with_any_tool: bool,
     // the style shown in the toolbar, of the active tool or the selected drawable
     style: Style,
     // shared by the tools for the fields they do not have themselves
@@ -1097,6 +1100,28 @@ impl SketchBoard {
         ToolUpdateResult::Unmodified
     }
 
+    // An existing selection is kept, this only affects the next clicks.
+    fn handle_toggle_select_with_any_tool(
+        &mut self,
+        sender: &ComponentSender<Self>,
+    ) -> ToolUpdateResult {
+        self.select_with_any_tool = !self.select_with_any_tool;
+
+        // the pointer tool selects either way and has its own cursors
+        if self.active_tool_type() != Tools::Pointer
+            && let Some(pos) = self.last_pointer_pos
+        {
+            self.update_mouse_cursor(self.renderer.abs_canvas_to_image_coordinates(pos));
+        }
+
+        sender
+            .output_sender()
+            .emit(SketchBoardOutput::SelectWithAnyToolChanged(
+                self.select_with_any_tool,
+            ));
+        ToolUpdateResult::Unmodified
+    }
+
     // Toolbars = Tools Toolbar + Style Toolbar
     fn handle_toggle_toolbars_display(
         &mut self,
@@ -1679,6 +1704,9 @@ impl SketchBoard {
             ShortcutCommand::Undo => self.handle_undo(&sender),
             ShortcutCommand::Redo => self.handle_redo(&sender),
             ShortcutCommand::ToggleToolbars => self.handle_toggle_toolbars_display(sender),
+            ShortcutCommand::ToggleSelectWithAnyTool => {
+                self.handle_toggle_select_with_any_tool(&sender)
+            }
             ShortcutCommand::RunAction(action) => {
                 self.renderer.request_render(&[action]);
                 ToolUpdateResult::Unmodified
@@ -1793,7 +1821,7 @@ impl SketchBoard {
 
     // whether a click on an annotation selects it instead of starting to draw
     fn click_selects(&self) -> bool {
-        self.active_tool_type() == Tools::Pointer || APP_CONFIG.read().select_with_any_tool()
+        self.active_tool_type() == Tools::Pointer || self.select_with_any_tool
     }
 
     fn update_mouse_cursor(&self, pos: Vec2D) {
@@ -2313,6 +2341,7 @@ impl Component for SketchBoard {
             text_tool,
             return_to_pointer_after_text_commit: false,
             temporary_pointer_previous_tool: None,
+            select_with_any_tool: config.select_with_any_tool(),
             tools,
             im_context,
             last_saved_filepath: RefCell::new(None),
