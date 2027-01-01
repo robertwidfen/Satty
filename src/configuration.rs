@@ -961,7 +961,7 @@ impl Default for Configuration {
             ],
             disable_notifications: false,
             no_window_decoration: false,
-            brush_smooth_history_size: 0, // default to 0, no history
+            brush_smooth_history_size: 5, // more hardly makes a difference
             keybinds: HashMap::new(),
             zoom_factor: 1.1,
             pan_step_size: 50.,
